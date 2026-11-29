@@ -1,2 +1,3 @@
 site="https://source.mnt.re/reform/linux/-/branches/all"
-pattern='mnt-v\K[\d.]+'
+# Note that the trailing part should exclude release candidates.
+pattern='mnt-v\K[\d.](?=$|[^-])'
