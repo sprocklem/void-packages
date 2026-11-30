@@ -1,9 +1,9 @@
 # Template file for 'linux-reform'
 pkgname=linux-reform
- # Change distfiles, and update ${FILESDIR}/reform-dotconfig from
- # reform-debian-packages, on update.
+ # On update, change distfiles, and use ${FILESDIR}/reform-dotconfig from
+ # reform-debian-packages to update new arm64-dotconfig, if that changed.
 version=7.3.6
-revision=1
+revision=2
 short_desc="Linux kernel and modules for MNT Reform"
 maintainer="Maeve Sproule <code@sprock.dev>"
 license="GPL-2.0-only"
@@ -63,8 +63,9 @@ post_patch() {
 do_configure() {
 	# If there's a file called <arch>-dotconfig, use it to
 	# configure the kernel; otherwise use arch defaults and all stuff
-	# as modules (allmodconfig).
-	local arch subarch
+	# as modules (allmodconfig) as a base. If there is a reform-dotconfig,
+	# merge it.
+	local arch subarch dotconfig
 
 	case "$XBPS_TARGET_MACHINE" in
 		i686*) arch=i386;;
@@ -80,17 +81,18 @@ do_configure() {
 
 	if [ -f ${FILESDIR}/${subarch:-$arch}-dotconfig-custom ]; then
 		msg_normal "Detected a custom .config file for your arch, using it.\n"
-		scripts/kconfig/merge_config.sh -m \
-			"${FILESDIR}/${subarch:-$arch}-dotconfig-custom" \
-			"${FILESDIR}/reform-dotconfig"
-		make ${makejobs} ARCH=$arch ${_cross} oldconfig
+		dotconfig="${FILESDIR}/${subarch:-$arch}-dotconfig-custom"
 	elif [ -f ${FILESDIR}/${subarch:-$arch}-dotconfig ]; then
 		msg_normal "Detected a .config file for your arch, using it.\n"
-		scripts/kconfig/merge_config.sh -m \
-			"${FILESDIR}/${subarch:-$arch}-dotconfig" \
-			"${FILESDIR}/reform-dotconfig"
-		make ${makejobs} ARCH=$arch ${_cross} oldconfig
+		dotconfig="${FILESDIR}/${subarch:-$arch}-dotconfig"
 	fi
+	if [ -f ${FILESDIR}/reform-dotconfig ] ; then
+		msg_normal "Detected a .config file with reform-specific changes, merging.\n"
+		scripts/kconfig/merge_config.sh -m ${dotconfig} ${FILESDIR}/reform-dotconfig
+	else
+		cp -f ${dotconfig} .config
+	fi
+	make ${makejobs} ARCH=$arch ${_cross} oldconfig
 
 	# Always use our revision to CONFIG_LOCALVERSION to match our pkg version.
 	sed -i -e "s|^\(CONFIG_LOCALVERSION=\).*|\1\"_${revision}\"|" .config
