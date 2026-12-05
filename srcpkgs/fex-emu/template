@@ -19,7 +19,7 @@ conflicts="qemu-user-i386 qemu-user-amd64" # Provides conflicting binfmts.
 nocross="yes"
 
 do_fetch() {
-	git clone --recurse-submodules -b "FEX-${version}" https://github.com/FEX-Emu/FEX.git "fex-emu-${version}"
+	git clone --depth '1' --recurse-submodules --shallow-submodules -b "FEX-${version}" https://github.com/FEX-Emu/FEX.git "fex-emu-${version}"
 }
 
 post_install() {
