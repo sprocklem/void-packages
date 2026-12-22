@@ -1,16 +1,17 @@
 # Template file for 'linux-reform'
 pkgname=linux-reform
- # On update, change distfiles, and use ${FILESDIR}/reform-dotconfig from
- # reform-debian-packages to update new arm64-dotconfig, if that changed.
-version=7.3.6
-revision=2
+ # On update, change _commit, and use ${FILESDIR}/reform-dotconfig from
+ # reform-debian-packages to update new arm64-dotconfig.
+version=7.3.10
+_commit=dd6440a155aa13d3d9cab6c31f333fe78d2327a1
+revision=1
 short_desc="Linux kernel and modules for MNT Reform"
 maintainer="Maeve Sproule <code@sprock.dev>"
 license="GPL-2.0-only"
 homepage="https://www.kernel.org"
 
-distfiles="https://source.mnt.re/reform/linux/-/archive/e0f7adfe69d4233db87d88fb05d9d124a392f269/linux-e0f7adfe69d4233db87d88fb05d9d124a392f269.tar.gz"
-checksum=37e3ceea4186e13601038345886c4cfe1f7ddbd522ea92a16c5a9a6623bf61db
+distfiles="https://source.mnt.re/reform/linux/-/archive/${_commit}/linux-${_commit}.tar.gz"
+checksum=210dc358ee38b658d5bbfcab21df60609bc36cd86893fa8ed3988e04bc8b84e5
 
 python_version=3
 
