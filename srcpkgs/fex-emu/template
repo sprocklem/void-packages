@@ -1,6 +1,6 @@
 # Template file for 'fex-emu'
 pkgname=fex-emu
-version=2611
+version=2612
 revision=1
 archs="aarch64"
 build_style=cmake
@@ -17,6 +17,13 @@ conflicts="qemu-user-i386 qemu-user-amd64" # Provides conflicting binfmts.
 
 # We disable cross builds due to the custom (non-GCC) toolchain required.
 nocross="yes"
+
+case "$XBPS_TARGET_MACHINE" in
+	aarch64*)
+		CFLAGS="${CFLAGS} -mcrc"
+		CXXFLAGS="${CXXFLAGS} -mcrc"
+		;;
+esac
 
 do_fetch() {
 	git clone --depth '1' --recurse-submodules --shallow-submodules -b "FEX-${version}" https://github.com/FEX-Emu/FEX.git "fex-emu-${version}"
